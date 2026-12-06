@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14061f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Вместе</title>
+<style>
+:root{--bg:#14061f;--pink:#ff5c9a;--lil:#c58bff;--card:rgba(255,255,255,.09);--line:rgba(255,255,255,.16);--tx:#fbeeff;--mut:#b9a3cc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,Roboto,system-ui,sans-serif;overscroll-behavior:none;overflow:hidden}
+.scr{position:fixed;inset:0;display:none}.scr.on{display:block}
+#menu{overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px 24px;background:radial-gradient(120% 80% at 50% 0,#2b0d47,var(--bg) 70%)}
+#menu>div{max-width:440px;margin:0 auto}
+h1{font:italic 700 60px/1 ui-serif,Georgia,serif;margin:6vh 0 6px;text-align:center;background:linear-gradient(90deg,var(--pink),var(--lil));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mut);margin:0 0 22px}
+h2{font:600 20px/1.3 ui-serif,Georgia,serif;margin:4px 0 12px}
+.btn{width:100%;min-height:52px;border:0;border-radius:16px;font:600 17px/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--pink),#a54bff);margin-top:10px}
+.btn:active{transform:scale(.97)}.btn.g{background:var(--card);border:1px solid var(--line)}
+.roles{display:flex;gap:10px}.role{flex:1;min-height:60px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);font:600 18px inherit;font-family:inherit}
+.role.sel{border-color:var(--pink);background:rgba(255,92,154,.22)}
+.lab{color:var(--mut);font-size:14px;margin:16px 0 8px}
+input,textarea{width:100%;border-radius:14px;border:1.5px solid var(--line);background:rgba(0,0,0,.28);color:var(--tx);font:inherit;font-size:17px;padding:12px;outline:none}
+input.code{text-align:center;font-size:26px;letter-spacing:8px;font-weight:700}
+textarea{min-height:84px;resize:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);display:flex;gap:8px;align-items:center;pointer-events:none}
+#hud>*{pointer-events:auto}.sp{flex:1;pointer-events:none!important}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(20,6,31,.75);color:var(--tx);border-radius:99px;padding:6px 12px;font:13px inherit;font-family:inherit;min-height:38px}
+.dot{width:10px;height:10px;border-radius:50%;background:#ff6b6b}.ok .dot{background:#5dffa8;box-shadow:0 0 8px #5dffa8}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(20,6,31,.75);font-size:17px;color:var(--tx)}
+#wh{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(20,6,31,.85);border:1px solid var(--line);padding:9px 16px;border-radius:99px;font-weight:600;font-size:14px;text-align:center;max-width:46%}
+#joy{position:absolute;left:calc(env(safe-area-inset-left,0px) + 28px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid var(--line);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:linear-gradient(135deg,var(--pink),#a54bff);box-shadow:0 0 18px rgba(255,92,154,.6);pointer-events:none}
+#rot{display:none;position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#fff;color:#2b0d47;padding:7px 14px;border-radius:99px;font-weight:600;font-size:14px;pointer-events:none;white-space:nowrap}
+@media(orientation:portrait){#rot{display:block}#wh{max-width:92%;bottom:190px}}
+#panel{position:absolute;display:none;background:rgba(24,8,40,.93);border:1px solid var(--line);border-radius:22px;padding:16px;overflow:auto;-webkit-overflow-scrolling:touch;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+#panel.c{left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,380px);max-height:88%}
+#panel.d{right:calc(env(safe-area-inset-right,0px) + 12px);top:52px;bottom:12px;width:min(54%,430px)}
+@media(orientation:portrait){#panel.d{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:68%}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}#panel.c{animation:none}
+.tag{display:inline-block;font-size:13px;color:var(--lil);background:rgba(197,139,255,.15);padding:3px 11px;border-radius:99px;margin-bottom:8px}
+.code2{font:700 40px ui-monospace,Menlo,monospace;letter-spacing:7px;text-align:center;color:var(--pink);margin:6px 0}
+.wait{color:var(--mut);text-align:center;margin:10px 0 0;font-size:15px}
+.opt{width:100%;min-height:46px;margin-top:8px;border-radius:14px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--tx);font:16px inherit;font-family:inherit}
+.opt.sel{border-color:var(--pink);background:rgba(255,92,154,.25)}.opt:disabled:not(.sel){opacity:.45}
+.ans{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;margin-top:8px;word-break:break-word}.ans small{color:var(--lil);display:block}
+.big{font:700 40px ui-serif,Georgia,serif;text-align:center;color:var(--pink);animation:up .8s}@keyframes up{from{opacity:0;transform:translateY(20px) scale(.6)}}
+.story{border-left:3px solid var(--pink);padding-left:10px;margin:10px 0;font-family:ui-serif,Georgia,serif;color:#f3dcff}
+.ringw{position:relative;width:170px;height:170px;margin:6px auto}.ringw svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.hb{position:absolute;inset:24px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff8fba,#b0306b);font-size:42px;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s}
+.hb.me{transform:scale(.92);box-shadow:0 0 40px var(--pink)}
+#ov{position:fixed;inset:0;z-index:8;background:rgba(10,3,18,.9);display:none;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px 24px;overflow:auto}#ov.on{display:block}#ov>div{max-width:480px;margin:0 auto}
+.ach{display:flex;gap:10px;align-items:center;padding:6px 0;opacity:.35}.ach.u{opacity:1}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 56px);transform:translate(-50%,-20px);background:#fff;color:#2b0d47;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:.3s;z-index:9;max-width:90%;text-align:center;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<section class="scr on" id="menu"><div>
+ <h1>Вместе</h1><p class="sub">Игра для двоих — на расстоянии, но рядом</p>
+ <div class="lab">Кто ты?</div>
+ <div class="roles"><button class="role" id="rk" onclick="pick('k')">Кирилл</button><button class="role" id="rc" onclick="pick('c')">Камила</button></div>
+ <button class="btn" onclick="createRoom()">Создать комнату</button>
+ <div class="lab">Или введи код от партнёра</div>
+ <input id="codein" class="code" inputmode="numeric" maxlength="6" placeholder="······" oninput="this.value=this.value.replace(/\D/g,'')">
+ <button class="btn g" onclick="joinRoom()">Присоединиться</button>
+ <button class="btn g" id="resume" style="display:none" onclick="resume()"></button>
+ <button class="btn g" onclick="resetAll()">Сбросить прогресс</button>
+</div></section>
+
+<section class="scr" id="game">
+ <canvas id="cv"></canvas>
+ <div id="hud"><button class="pill" id="st" onclick="reconnect(true)"><i class="dot"></i><span id="stt">…</span></button><div class="pill" id="sc"></div><div class="sp"></div><button class="ib" onclick="openStory()">📖</button><button class="ib" onclick="leave()">✕</button></div>
+ <div id="wh"></div><div id="joy"><b id="knob"></b></div><div id="rot">↻ Поверните телефон горизонтально</div>
+ <div id="panel"></div>
+</section>
+<div id="ov" onclick="if(event.target===this)this.classList.remove('on')"><div id="ovc"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),N={k:'Кирилл',c:'Камила'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D={
+ q:["Какой наш момент ты бы пересматривал(а) как кино?","Что я делаю, от чего ты невольно улыбаешься?","Куда бы ты поехал(а) со мной завтра?","Какое слово лучше всего описывает нас?","Что для тебя идеальный вечер вдвоём?","За что ты мне благодарен(на) больше всего?"],
+ m:[{t:"Идеальный вечер",o:["Кино и плед","Прогулка","Готовим вместе","Играем в игры"]},{t:"Отпуск мечты",o:["Море","Горы","Большой город","Уютный домик"]},{t:"Утро вместе",o:["Блины","Омлет","Круассаны","Просто кофе"]},{t:"Суперсила для двоих",o:["Телепортация","Остановка времени","Телепатия","Полёт"]},{t:"Питомец",o:["Кот","Собака","Хомяк","Дракон"]}],
+ t:["Скажите друг другу по одному искреннему комплименту.","Договоритесь о дате и месте следующего свидания.","Отправьте друг другу фото того, что рядом, с подписью.","Расскажите друг другу о лучшем моменте недели.","Придумайте прозвище для вашей пары."]
+};
+const STORY=[["Две звезды","Давным-давно в тёмном небе жили две далёкие звезды — Кирилл и Камила. Они видели свет друг друга, но не могли сблизиться."],["Сигнал","Камила заметила: свет Кирилла мерцает в такт её сердцу. Она ответила тем же ритмом — и небо стало теплее."],["Мост","Из лучей их света начал расти мост. Каждая общая минута добавляла ему одну ступень."],["Созвездие","На середине моста зажглись новые звёзды — все мечты, которыми вы делились."],["Вместе","Теперь на небе одно созвездие с двумя именами. Оно называется «Вместе». Эту историю вы пишете каждый день."]];
+const AC={first:['🌱','Первый шаг'],match:['🌊','3 совпадения'],heart:['💓','Сердцебиение'],lv2:['✨','Уровень 2'],s300:['🔥','300 очков'],r12:['💞','12 разговоров']};
+const TAG={q:'Вопрос друг другу',m:'Совпадение',t:'Совместное задание',h:'Сердцебиение'};
+const W0=1400,H0=800;
+const NPC=[{e:'🧙‍♂️',n:'Мудрец',x:1100,y:200},{e:'👨‍🍳',n:'Повар',x:300,y:650},{e:'🧑‍🚀',n:'Звездочёт',x:1150,y:640},{e:'👩‍🌾',n:'Садовница',x:700,y:140},{e:'🧑‍🎤',n:'Музыкант',x:260,y:170}];
+const TREES=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647,a=[];for(let i=0;i<50;i++){const x=40+r()*(W0-80),y=40+r()*(H0-80),e=r()<.65?'🌲':r()<.5?'🌸':'🏮';if(NPC.every(n=>Math.hypot(n.x-x,n.y-y)>120)&&Math.hypot(x-185,y-420)>130)a.push({x,y,e})}return a})();
+const COL={k:'#8ab4ff',c:'#ff5c9a'},FACE={k:'🧑',c:'👩'};
+
+let sb,ch,me=localStorage.vmRole||'k',code='',isHost=false,S=null,online=false,partner=false,draft='',lastSig='',lastRound=-1,seenAch=null;
+const pid=Math.random().toString(36).slice(2),other=()=>me==='k'?'c':'k',lvl=()=>1+Math.floor(S.score/100);
+const newS=()=>({phase:'lobby',score:0,round:0,off:Math.floor(Math.random()*5),ans:{},hold:{},prog:0,ach:[],matches:0,done:0,up:0,gain:0});
+const cur=()=>{if(S.round===3)return{ty:'h',i:0};const k=S.round>3?S.round-1:S.round,ty=['q','m','t'][k%3];return{ty,i:(S.off+Math.floor(k/3))%D[ty].length}};
+const npcNow=()=>NPC[S.round%NPC.length];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function pick(r){me=r;localStorage.vmRole=r;$('#rk').classList.toggle('sel',r==='k');$('#rc').classList.toggle('sel',r==='c')}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+
+(function(){
+ pick(me);
+ const u=new URLSearchParams(location.search).get('code');if(u)$('#codein').value=u.replace(/\D/g,'').slice(0,6);
+ const ses=JSON.parse(localStorage.vmSession||'null');if(ses){const b=$('#resume');b.style.display='block';b.textContent='Вернуться в комнату '+ses.code}
+ if(!window.CFG||!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY||!window.supabase){$('#menu>div').insertAdjacentHTML('beforeend','<p class="wait">Нужна настройка: впишите ключи Supabase в config.js</p>');return}
+ sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{realtime:{params:{eventsPerSecond:20}}});
+})();
+const need=()=>sb?true:(toast('Впишите ключи в config.js'),false);
+function createRoom(){if(!need())return;code=String(Math.floor(100000+Math.random()*900000));isHost=true;S=newS();enter()}
+function joinRoom(){if(!need())return;const c=$('#codein').value;if(c.length!==6)return toast('Введи 6 цифр кода');code=c;isHost=false;S=null;enter()}
+function resume(){if(!need())return;const s=JSON.parse(localStorage.vmSession);code=s.code;me=s.me;isHost=s.host;pick(me);S=isHost?(JSON.parse(localStorage['vm-'+code]||'null')||newS()):null;enter()}
+function resetAll(){
+ if(!confirm('Сбросить весь прогресс на этом телефоне?'))return;
+ if(ch&&sb){sb.removeChannel(ch);ch=null}
+ Object.keys(localStorage).filter(k=>k.startsWith('vm')&&k!=='vmRole').forEach(k=>localStorage.removeItem(k));
+ S=null;$('#resume').style.display='none';toast('Прогресс сброшен');
+}
+function enter(){
+ localStorage.vmSession=JSON.stringify({code,me,host:isHost});
+ seenAch=null;lastSig='';pos={k:{x:150,y:420},c:{x:220,y:420}};tgt={};
+ show('game');fit();connect();ui(true);if(!raf){lastT=performance.now();raf=requestAnimationFrame(loop)}
+}
+function leave(){
+ if(!confirm('Выйти из комнаты?'))return;
+ if(ch)sb.removeChannel(ch);ch=null;localStorage.removeItem('vmSession');$('#resume').style.display='none';show('menu');
+}
+
+function connect(){
+ online=false;partner=false;setStatus();
+ ch=sb.channel('vmeste-'+code,{config:{broadcast:{self:false},presence:{key:pid}}});
+ ch.on('broadcast',{event:'state'},({payload})=>{if(!isHost){S=payload;ui()}})
+  .on('broadcast',{event:'act'},({payload})=>{if(isHost)act(payload)})
+  .on('broadcast',{event:'hello'},()=>{if(isHost&&S)push()})
+  .on('broadcast',{event:'pos'},({payload})=>{tgt[payload.w]={x:payload.x,y:payload.y};partnerSeen=Date.now()})
+  .on('presence',{event:'sync'},()=>{
+    const pl=Object.values(ch.presenceState()).flat();
+    partner=pl.some(x=>x.role&&x.role!==me);
+    if(pl.filter(x=>x.role===me).length>1)toast('Вы выбрали одно и то же имя! Выйдите и выберите разные');
+    if(isHost&&partner&&S)push();else ui();
+  })
+  .subscribe(async st=>{
+    online=st==='SUBSCRIBED';setStatus();
+    if(online){await ch.track({role:me});if(!isHost)ch.send({type:'broadcast',event:'hello',payload:{}});if(isHost&&S)push()}
+    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setTimeout(()=>{if(!online&&ch)reconnect()},3000);
+  });
+}
+function reconnect(manual){
+ if(!sb||!code||!$('#game').classList.contains('on'))return;
+ if(manual&&online)return toast('Связь в порядке');
+ if(manual)toast('Переподключаемся…');
+ if(ch)sb.removeChannel(ch);connect();
+}
+addEventListener('online',()=>reconnect());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!online)reconnect()});
+function setStatus(){const t=online?'Онлайн':'Нет связи — нажми';$('#st').classList.toggle('ok',online);$('#stt').textContent=t}
+function push(){localStorage['vm-'+code]=JSON.stringify(S);if(ch&&online)ch.send({type:'broadcast',event:'state',payload:S});ui()}
+function doAct(p){p.r=S.round;if(isHost)act(p);else if(online)ch.send({type:'broadcast',event:'act',payload:p});else toast('Нет связи')}
+
+// ---- логика (выполняет создатель комнаты) ----
+function act(p){
+ if(p.t==='start'){S.phase='world'}
+ else if(p.r!==undefined&&p.r!==S.round)return;
+ else if(p.t==='meet'&&S.phase==='world'){S.phase='talk';S.ans={};S.hold={};S.prog=0}
+ else if(p.t==='ans'&&S.phase==='talk'){S.ans[p.who]=p.v;if(S.ans.k!==undefined&&S.ans.c!==undefined){const ty=cur().ty;let pts=ty==='t'?15:10;if(ty==='m'){if(S.ans.k===S.ans.c){pts=25;S.matches++}else pts=5}finish(pts)}}
+ else if(p.t==='hold'&&S.phase==='talk'){S.hold[p.who]=p.v}
+ else if(p.t==='next'&&S.phase==='res'){S.round++;S.ans={};S.hold={};S.prog=0;S.up=0;S.gain=0;S.phase='world'}
+ push();
+}
+function finish(pts){
+ const old=lvl(),ty=cur().ty;S.score+=pts;S.gain=pts;S.phase='res';S.done++;S.up=lvl()>old?lvl():0;
+ const add=(k,c)=>{if(c&&!S.ach.includes(k))S.ach.push(k)};
+ add('first',1);add('match',S.matches>=3);add('heart',ty==='h');add('lv2',lvl()>=2);add('s300',S.score>=300);add('r12',S.done>=12);
+}
+setInterval(()=>{
+ if(!isHost||!S||S.phase!=='talk'||cur().ty!=='h')return;
+ if(S.hold.k&&S.hold.c)S.prog+=5;else if(S.prog>0)S.prog=Math.max(0,S.prog-2);else return;
+ if(S.prog>=100){S.prog=100;finish(30)}
+ push();
+},200);
+
+// ---- 2D-мир ----
+let pos,tgt,joy={x:0,y:0},keys={},raf=0,lastT=0,lastSend=0,lastX=0,lastY=0,partnerSeen=0,dpr=1,hintT='';
+const cv=$('#cv'),g2=cv.getContext('2d');
+function fit(){const d=devicePixelRatio||1,w=cv.clientWidth*d|0,h=cv.clientHeight*d|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}dpr=d}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+(function(){const j=$('#joy'),k=$('#knob');let id=null;
+ const mv=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy),R=50;if(m>R){dx=dx/m*R;dy=dy/m*R}k.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/R;joy.y=dy/R};
+ j.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;j.setPointerCapture(id);mv(e)});
+ j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+ const up=e=>{if(e.pointerId===id){id=null;joy.x=joy.y=0;k.style.transform=''}};
+ j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);
+})();
+function near(){const n=npcNow(),g=tgt[other()],a=Math.hypot(pos[me].x-n.x,pos[me].y-n.y)<95,b=!!g&&Date.now()-partnerSeen<3500&&Math.hypot(g.x-n.x,g.y-n.y)<95;return{n,a,b}}
+function loop(t){
+ if(!$('#game').classList.contains('on')){raf=0;return}
+ raf=requestAnimationFrame(loop);
+ if(!S||S.phase==='lobby'){return}
+ const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;fit();
+ const p=pos[me],moving=S.phase==='world';
+ if(moving){
+  let vx=joy.x+((keys.ArrowRight||keys.d)?1:0)-((keys.ArrowLeft||keys.a)?1:0),vy=joy.y+((keys.ArrowDown||keys.s)?1:0)-((keys.ArrowUp||keys.w)?1:0);
+  const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}
+  p.x=Math.max(20,Math.min(W0-20,p.x+vx*170*dt));p.y=Math.max(20,Math.min(H0-20,p.y+vy*170*dt));
+ }
+ const o=pos[other()],g=tgt[other()];if(g){o.x+=(g.x-o.x)*Math.min(1,dt*10);o.y+=(g.y-o.y)*Math.min(1,dt*10)}
+ if(online&&ch&&((Math.hypot(p.x-lastX,p.y-lastY)>1&&t-lastSend>90)||t-lastSend>1000)){lastSend=t;lastX=p.x;lastY=p.y;ch.send({type:'broadcast',event:'pos',payload:{w:me,x:Math.round(p.x),y:Math.round(p.y)}})}
+ const{n,a,b}=near();
+ if(moving&&isHost&&a&&b)act({t:'meet',r:S.round});
+ const h=S.phase!=='world'?'':a&&b?'Начинаем разговор…':a?`Ждём, пока ${N[other()]} подойдёт к ${n.n}`:`Идите к: ${n.e} ${n.n}`;
+ if(h!==hintT){hintT=h;$('#wh').textContent=h;$('#wh').style.display=h?'block':'none'}
+ draw(t);
+}
+function draw(t){
+ const W=cv.clientWidth,H=cv.clientHeight,p=pos[me],an=npcNow();
+ const ox=Math.max(0,Math.min(W0-W,p.x-W/2)),oy=Math.max(0,Math.min(H0-H,p.y-H/2));
+ g2.setTransform(dpr,0,0,dpr,0,0);g2.fillStyle='#14061f';g2.fillRect(0,0,W,H);g2.translate(-ox,-oy);
+ const gr=g2.createRadialGradient(W0/2,H0/2,60,W0/2,H0/2,800);gr.addColorStop(0,'#432067');gr.addColorStop(1,'#1d0d34');g2.fillStyle=gr;g2.fillRect(0,0,W0,H0);
+ g2.strokeStyle='rgba(255,92,154,.55)';g2.lineWidth=4;g2.strokeRect(2,2,W0-4,H0-4);
+ g2.setLineDash([10,10]);g2.strokeStyle='rgba(255,140,190,.85)';g2.lineWidth=3;g2.beginPath();g2.arc(an.x,an.y,95+Math.sin(t/300)*6,0,7);g2.stroke();g2.setLineDash([]);
+ g2.textAlign='center';g2.textBaseline='middle';
+ const ents=[...TREES.map(o=>({...o,s:30})),...NPC.map(o=>({...o,s:46,npc:1})),...['k','c'].filter(w=>w===me||tgt[w]).map(w=>({x:pos[w].x,y:pos[w].y,e:FACE[w],s:38,w}))].sort((a,b)=>a.y-b.y);
+ for(const o of ents){
+  if(o.w){g2.fillStyle=COL[o.w]+'55';g2.beginPath();g2.arc(o.x,o.y,26,0,7);g2.fill()}
+  g2.font=o.s+'px serif';g2.fillText(o.e,o.x,o.y);g2.font='600 13px sans-serif';
+  if(o.w){g2.fillStyle=COL[o.w];g2.fillText(N[o.w],o.x,o.y-34)}
+  if(o.npc){g2.fillStyle='#fff';g2.fillText(o.n,o.x,o.y+36)}
+ }
+ g2.font='28px serif';g2.fillText('❗',an.x,an.y-56+Math.sin(t/200)*5);
+ if(S.phase==='world'&&Math.hypot(an.x-p.x,an.y-p.y)>130){const a=Math.atan2(an.y-p.y,an.x-p.x);g2.save();g2.translate(p.x+Math.cos(a)*58,p.y+Math.sin(a)*58);g2.rotate(a);g2.fillStyle='#ff5c9a';g2.beginPath();g2.moveTo(11,0);g2.lineTo(-8,-9);g2.lineTo(-8,9);g2.fill();g2.restore()}
+}
+
+// ---- интерфейс ----
+function ui(force){
+ if(!$('#game').classList.contains('on'))return;
+ const P=$('#panel');
+ if(S){$('#sc').textContent=(S.phase==='lobby'?'':'Ур. '+lvl()+' · '+S.score+' ★ · ')+(partner?N[other()]+' здесь':'партнёр не в сети')}
+ else $('#sc').textContent='';
+ if(S&&S.round!==lastRound){draft='';lastRound=S.round}
+ const inRound=S&&(S.phase==='talk'||S.phase==='res');
+ $('#joy').style.display=S&&S.phase==='world'?'block':'none';
+ const sig=!S||S.phase==='lobby'?'L'+(S?1:0)+partner:[S.phase,S.round,S.ans.k!==undefined,S.ans.c!==undefined,S.score].join();
+ if(sig===lastSig&&!force){light();return}
+ lastSig=sig;
+ if(!S||S.phase==='lobby'){P.className='c';P.style.display='block';P.innerHTML=lobbyH()}
+ else if(inRound){P.className='d';P.style.display='block';P.innerHTML=S.phase==='talk'?talkH():resH();P.scrollTop=0}
+ else P.style.display='none';
+ light();notifyAch();
+}
+function notifyAch(){if(!S)return;if(seenAch===null){seenAch=S.ach.length;return}if(S.ach.length>seenAch){const k=S.ach[S.ach.length-1];toast(AC[k][0]+' Достижение: '+AC[k][1])}seenAch=S.ach.length}
+function lobbyH(){
+ const o=N[other()];let h=`<div class="tag">Комната</div><div class="code2">${code}</div>`;
+ h+=partner?`<p class="wait">${o} в комнате 💜</p>`:`<p class="wait">${isHost?`Отправь код или ссылку — ${o} скоро подключится`:'Подключаемся к комнате…'}</p>`;
+ h+=`<button class="btn g" onclick="share()">Поделиться ссылкой</button>`;
+ if(isHost&&partner)h+=`<button class="btn" onclick="doAct({t:'start'})">Начать игру</button>`;
+ else if(partner)h+=`<p class="wait">Ждём, пока ${o} начнёт игру…</p>`;
+ return h;
+}
+function share(){
+ const url=location.origin+location.pathname+'?code='+code,text='Заходи в нашу игру «Вместе». Код комнаты: '+code;
+ if(navigator.share)navigator.share({title:'Вместе',text,url}).catch(()=>{});
+ else if(navigator.clipboard){navigator.clipboard.writeText(text+'\n'+url);toast('Ссылка скопирована')}
+ else prompt('Скопируй ссылку',url);
+}
+function talkH(){
+ const{ty,i}=cur(),mine=S.ans[me],o=other(),n=npcNow();
+ const got=S.ans[o]!==undefined?`<p class="wait">${N[o]} уже ${o==='c'?'ответила':'ответил'} ✓</p>`:`<p class="wait">Ждём ${N[o]}…</p>`;
+ let b='';
+ if(ty==='q')b=`<h2>${D.q[i]}</h2>`+(mine!==undefined?`<div class="ans"><small>Твой ответ</small>${esc(mine)}</div>${got}`:`<textarea id="ta" maxlength="300" placeholder="Напиши от сердца…" oninput="draft=this.value">${esc(draft)}</textarea><button class="btn" onclick="sendQ()">Отправить</button>`);
+ else if(ty==='m'){const q=D.m[i];b=`<h2>${q.t}</h2>`+q.o.map((t,j)=>`<button class="opt ${mine===j?'sel':''}" ${mine!==undefined?'disabled':''} onclick="doAct({t:'ans',who:me,v:${j}})">${t}</button>`).join('')+(mine!==undefined?got:'<p class="wait">Совпадёте — бонус!</p>')}
+ else if(ty==='t')b=`<h2>${D.t[i]}</h2>`+(mine!==undefined?got:`<button class="btn" onclick="doAct({t:'ans',who:me,v:1})">Мы сделали ✓</button>`);
+ else b=`<h2>Сердцебиение</h2><p class="wait" style="margin:0">Зажмите сердце одновременно, пока кольцо не заполнится</p><div class="ringw"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="78" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle id="rg" cx="85" cy="85" r="78" fill="none" stroke="#ff5c9a" stroke-width="9" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="490"/></svg><button class="hb" id="hb" oncontextmenu="return false">❤</button></div><p class="wait" id="hs"></p>`;
+ return `<div class="tag">${n.e} ${n.n} · ${TAG[ty]}</div>${b}`;
+}
+function sendQ(){const v=($('#ta').value||'').trim();if(!v)return toast('Сначала напиши ответ');doAct({t:'ans',who:me,v})}
+function light(){
+ if(!S||S.phase!=='talk'||cur().ty!=='h')return;
+ const rg=$('#rg'),hb=$('#hb');if(!rg)return;
+ rg.style.strokeDashoffset=490-4.9*S.prog;const o=other();$('#hs').textContent=S.hold[o]?`${N[o]} держит ❤`:`${N[o]} пока не держит`;
+ if(!hb.dataset.b){hb.dataset.b=1;
+  const set=v=>{hb.classList.toggle('me',v);if(navigator.vibrate&&v)navigator.vibrate(20);doAct({t:'hold',who:me,v})};
+  hb.addEventListener('pointerdown',e=>{e.preventDefault();hb.setPointerCapture(e.pointerId);set(true)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>hb.addEventListener(ev,()=>{if(hb.classList.contains('me'))set(false)}));
+ }
+}
+function resH(){
+ const{ty,i}=cur(),k=S.ans.k,c=S.ans.c,n=npcNow();let b='';
+ if(ty==='q')b=`<h2>${D.q[i]}</h2><div class="ans"><small>Кирилл</small>${esc(k)}</div><div class="ans"><small>Камила</small>${esc(c)}</div>`;
+ else if(ty==='m'){const q=D.m[i];b=`<h2>${q.t}</h2><div class="ans"><small>Кирилл</small>${q.o[k]}</div><div class="ans"><small>Камила</small>${q.o[c]}</div><p class="wait">${k===c?'Вы выбрали одно и то же! 🎉':'Разные ответы — тоже интересно 😉'}</p>`}
+ else if(ty==='t')b=`<h2>${D.t[i]}</h2><p class="wait">Вы справились вместе 💜</p>`;
+ else b=`<h2>Сердцебиение</h2><p class="wait">Ваши сердца бьются в унисон 💓</p>`;
+ let st='';if(S.up){const s=STORY[Math.min(S.up-1,STORY.length-1)];st=`<div class="tag">Новая глава истории</div><div class="story"><b>${s[0]}</b><br>${s[1]}</div>`}
+ return `<div class="tag">${n.e} ${n.n}</div>${b}<div class="big">+${S.gain} ★</div>${st}<button class="btn" onclick="doAct({t:'next'})">Дальше — к следующему</button>`;
+}
+function openStory(){
+ if(!S||S.phase==='lobby')return toast('История начнётся вместе с игрой');
+ const n=Math.min(lvl(),STORY.length);
+ let h='<h2>Наша история</h2>'+STORY.slice(0,n).map(c=>`<div class="story"><b>${c[0]}</b><br>${c[1]}</div>`).join('');
+ if(n<STORY.length)h+=`<p class="wait" style="text-align:left">Следующая глава — на уровне ${n+1}</p>`;
+ h+='<h2 style="margin-top:22px">Достижения</h2>'+Object.entries(AC).map(([k,v])=>`<div class="ach ${S.ach.includes(k)?'u':''}"><span style="font-size:24px">${v[0]}</span>${v[1]}</div>`).join('');
+ h+='<button class="btn g" onclick="$(\'#ov\').classList.remove(\'on\')">Закрыть</button>';
+ $('#ovc').innerHTML=h;$('#ov').classList.add('on');
+}
+</script>
+</body>
+</html>
